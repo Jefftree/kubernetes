@@ -105,7 +105,19 @@ func (s FlowSchemaSequence) Swap(i, j int) {
 	s[i], s[j] = s[j], s[i]
 }
 
-var metaInternalVersionCodecsWithCBOR = serializer.NewCodecFactory(metainternalversionscheme.Scheme, serializer.WithSerializer(cbor.NewSerializerInfo))
+var (
+	metaInternalVersionCodecs = serializer.NewCodecFactory(
+		metainternalversionscheme.Scheme,
+		serializer.WithStreamingCollectionEncodingToJSON(),
+		serializer.WithStreamingCollectionEncodingToProtobuf(),
+	)
+	metaInternalVersionCodecsWithCBOR = serializer.NewCodecFactory(
+		metainternalversionscheme.Scheme,
+		serializer.WithStreamingCollectionEncodingToJSON(),
+		serializer.WithStreamingCollectionEncodingToProtobuf(),
+		serializer.WithSerializer(cbor.NewSerializerInfo),
+	)
+)
 
 // GetMetaInternalVersionCodecs returns a negotiated serializer that recognizes the types from
 // k8s.io/apimachinery/pkg/apis/meta/internalversion/scheme.Scheme. It will or will include a CBOR
@@ -114,5 +126,5 @@ func GetMetaInternalVersionCodecs() runtime.NegotiatedSerializer {
 	if utilfeature.DefaultFeatureGate.Enabled(features.CBORServingAndStorage) {
 		return metaInternalVersionCodecsWithCBOR
 	}
-	return metainternalversionscheme.Codecs
+	return metaInternalVersionCodecs
 }
